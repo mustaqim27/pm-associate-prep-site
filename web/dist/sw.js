@@ -1,4 +1,4 @@
-// Offline cache. mxj77lk4 changes on every build so updates replace the old cache.
+// Offline cache. mxji9zz2 changes on every build so updates replace the old cache.
 const CACHE = "pmap-__VER__";
 const FILES = ["./", "index.html", "styles.css", "app.js", "gate.js", "manifest.webmanifest",
   "data/sets.js", "data/k.js", "data/q.js",
