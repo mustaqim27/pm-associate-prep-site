@@ -1,0 +1,11 @@
+# Web version: static files are prebuilt in web/dist (run `node web/build.mjs` locally, needs web/private/).
+[build]
+  publish = "web/dist"
+  command = "echo 'prebuilt in web/dist'"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[build.environment]
+  NODE_VERSION = "22"

@@ -1,0 +1,13 @@
+node_modules/
+web/private/
+private-do-not-upload/
+*.keystore
+*.jks
+keystore.properties
+local.properties
+signing/
+app/android/app/build/
+app/android/build/
+app/android/.gradle/
+*.apk
+*.aab

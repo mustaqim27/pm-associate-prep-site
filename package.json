@@ -1,0 +1,7 @@
+{
+  "name": "pm-associate-prep-site",
+  "private": true,
+  "type": "module",
+  "description": "Netlify functions for the CAPM Exam Prep web version (device limit per access code).",
+  "dependencies": { "@netlify/blobs": "^11.1.13" }
+}

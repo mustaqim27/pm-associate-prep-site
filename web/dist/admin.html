@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>PM Associate Prep · Admin</title>
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .f{display:block;width:100%;margin:6px 0 12px;padding:12px;font:600 16px/1.2 Inter,system-ui,sans-serif;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
+  .dev{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+  .dev button{padding:8px 12px;border-radius:10px;background:var(--bg);font-weight:600}
+  #msg{min-height:1.4em}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hero"><h1>Admin: peranti kod</h1><p>Semak atau reset peranti yang guna satu kod akses (had 3 peranti).</p></div>
+  <form class="card" id="f" autocomplete="off">
+    <label for="key" style="font-weight:600">Kata laluan admin</label>
+    <input class="f" id="key" type="password">
+    <label for="code" style="font-weight:600">Kod akses pembeli</label>
+    <input class="f" id="code" placeholder="PMAP-XXXX-XXXX" autocapitalize="characters" spellcheck="false">
+    <div class="row" style="gap:8px">
+      <button class="btn btn-primary" type="submit">Semak</button>
+      <button class="btn" type="button" id="reset">Reset semua peranti</button>
+    </div>
+    <p id="msg" class="small" style="margin:12px 0 0"></p>
+    <div id="list"></div>
+  </form>
+</div>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  try { $("key").value = sessionStorage.getItem("capm_admin") || ""; } catch (e) {}
+  const fmt = (s) => { try { return new Date(s).toLocaleString("ms-MY"); } catch (e) { return s; } };
+  async function call(action, device) {
+    const key = $("key").value, code = $("code").value;
+    try { sessionStorage.setItem("capm_admin", key); } catch (e) {}
+    $("msg").textContent = "Sebentar…";
+    let r, j;
+    try { r = await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, action, code, device }) }); j = await r.json(); }
+    catch (e) { $("msg").textContent = "Tiada sambungan internet."; return; }
+    if (!j.ok) { $("msg").textContent = j.reason === "bad_key" ? "Kata laluan admin salah." : j.reason === "bad_code" ? "Kod tidak lengkap." : "Ralat: " + (j.reason || r.status); $("list").innerHTML = ""; return; }
+    $("msg").textContent = (action === "reset" ? "Dah reset. " : action === "remove" ? "Peranti dibuang. " : "") + j.devices.length + " / " + j.max + " peranti digunakan.";
+    $("list").innerHTML = "";
+    j.devices.forEach((d, i) => {
+      const row = document.createElement("div"); row.className = "dev";
+      const info = document.createElement("div");
+      info.innerHTML = "<b></b><div class='muted small'></div>";
+      info.querySelector("b").textContent = (i + 1) + ". " + (d.label || "Peranti");
+      info.querySelector("div").textContent = "Mula: " + fmt(d.first) + " · Terakhir: " + fmt(d.last);
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Buang";
+      b.onclick = () => call("remove", d.id);
+      row.append(info, b); $("list").appendChild(row);
+    });
+  }
+  $("f").onsubmit = (e) => { e.preventDefault(); call("get"); };
+  $("reset").onclick = () => { if ($("code").value.trim()) call("reset"); };
+})();
+</script>
+</body>
+</html>
